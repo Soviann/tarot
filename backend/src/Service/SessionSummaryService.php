@@ -507,7 +507,7 @@ final readonly class SessionSummaryService
             }
         }
 
-        if (null === $winner || 0 === $maxStars) {
+        if (null === $winner) {
             return null;
         }
 
