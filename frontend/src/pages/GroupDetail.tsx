@@ -161,7 +161,7 @@ export default function GroupDetail() {
 
       {/* Clôturer les sessions */}
       <button
-        className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/30 dark:text-amber-200 dark:hover:bg-amber-700"
+        className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/30 dark:text-amber-200 dark:hover:bg-amber-700 halloween:bg-amber-900/30 halloween:text-amber-200 halloween:hover:bg-amber-800"
         disabled={closeGroupSessions.isPending}
         onClick={() => setCloseModalOpen(true)}
         type="button"
@@ -176,7 +176,7 @@ export default function GroupDetail() {
             Membres ({group.players.length})
           </h2>
           <button
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-accent-500 transition-colors hover:bg-surface-secondary dark:text-accent-300"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-accent-500 transition-colors hover:bg-surface-secondary dark:text-accent-300 halloween:text-accent-300"
             onClick={openAddModal}
             type="button"
           >
@@ -206,7 +206,7 @@ export default function GroupDetail() {
                 </p>
                 <button
                   aria-label={`Retirer ${player.name}`}
-                  className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-red-100 hover:text-red-500"
+                  className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-red-100 hover:text-red-500 halloween:hover:bg-red-900/40 halloween:hover:text-red-300"
                   disabled={updateGroup.isPending}
                   onClick={() => handleRemovePlayer(player.id)}
                   type="button"
@@ -222,7 +222,7 @@ export default function GroupDetail() {
       {/* Supprimer le groupe */}
       <section className="pt-4">
         <button
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-3 font-medium text-red-500 transition-colors hover:bg-red-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-3 font-medium text-red-500 transition-colors hover:bg-red-50 halloween:border-red-800 halloween:text-red-400 halloween:hover:bg-red-950/60"
           onClick={() => setDeleteModalOpen(true)}
           type="button"
         >

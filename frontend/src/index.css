@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant doom (&:where(.doom, .doom *));
+@custom-variant halloween (&:where(.halloween, .halloween *));
 @custom-variant noel (&:where(.noel, .noel *));
 
 @theme {
@@ -294,5 +295,50 @@
   .noel h1,
   .noel h2 {
     text-shadow: 0 0 12px rgba(220, 38, 38, 0.25);
+  }
+
+  .halloween {
+    --color-accent-50: #fff7ed;
+    --color-accent-100: #ffedd5;
+    --color-accent-200: #fed7aa;
+    --color-accent-300: #fb923c;
+    --color-accent-400: #f97316;
+    --color-accent-500: #c2410c;
+    --color-accent-600: #9a3412;
+    --color-accent-700: #7c2d12;
+    --color-accent-800: #5c1f0c;
+    --color-accent-900: #431407;
+
+    --color-contract-garde: #7e22ce;
+    --color-contract-garde-contre: #b91c1c;
+    --color-contract-garde-sans: #c2410c;
+    --color-contract-petite: #4d7c0f;
+
+    --color-score-negative: #f87171;
+    --color-score-positive: #a3e635;
+
+    --color-surface-border: #4c2882;
+    --color-surface-elevated: #191226;
+    --color-surface-primary: #0c0912;
+    --color-surface-secondary: #15101f;
+    --color-surface-tertiary: #211833;
+
+    --color-text-inverse: #0c0912;
+    --color-text-muted: #a398b8;
+    --color-text-primary: #f8f7fc;
+    --color-text-secondary: #d4cce6;
+  }
+
+  .halloween :focus-visible {
+    outline-color: var(--color-accent-400);
+  }
+
+  .halloween input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+
+  .halloween h1,
+  .halloween h2 {
+    text-shadow: 0 0 12px rgba(249, 115, 22, 0.25);
   }
 }

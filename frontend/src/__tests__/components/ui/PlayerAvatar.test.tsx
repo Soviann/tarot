@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { useTheme } from "next-themes";
 import type { Mock } from "vitest";
 import PlayerAvatar from "../../../components/ui/PlayerAvatar";
+import { CUSTOM_THEMES } from "../../../services/themeRegistry";
 import { renderWithProviders } from "../../test-utils";
 
 vi.mock("next-themes", async () => {
@@ -138,7 +139,9 @@ describe("PlayerAvatar", () => {
       });
     });
 
-    afterEach(() => {
+    afterEach(async () => {
+      const { getThemeConfig } = await import("../../../services/themeRegistry") as { getThemeConfig: Mock };
+      getThemeConfig.mockImplementation((theme?: string) => (theme ? CUSTOM_THEMES[theme] : undefined));
       mockUseTheme.mockReturnValue({
         forcedTheme: undefined,
         resolvedTheme: "light",
@@ -186,6 +189,84 @@ describe("PlayerAvatar", () => {
       const initialsSpan = avatar.querySelector("span.text-\\[0\\.6rem\\]");
       expect(initialsSpan).toBeInTheDocument();
       expect(initialsSpan).toHaveTextContent("AL");
+    });
+  });
+
+  describe("themed rendering without avatar icons (halloween / noel)", () => {
+    const mockUseTheme = useTheme as Mock;
+
+    afterEach(async () => {
+      const { getThemeConfig } = await import("../../../services/themeRegistry") as { getThemeConfig: Mock };
+      getThemeConfig.mockImplementation((theme?: string) => (theme ? CUSTOM_THEMES[theme] : undefined));
+      mockUseTheme.mockReturnValue({
+        forcedTheme: undefined,
+        resolvedTheme: "light",
+        setTheme: vi.fn(),
+        systemTheme: undefined,
+        theme: "light",
+        themes: ["light", "dark", "doom"],
+      });
+    });
+
+    it("renders colored initials avatar without img tag when theme is halloween", () => {
+      mockUseTheme.mockReturnValue({
+        forcedTheme: undefined,
+        resolvedTheme: "halloween",
+        setTheme: vi.fn(),
+        systemTheme: undefined,
+        theme: "halloween",
+        themes: ["light", "dark", "doom", "halloween", "noel"],
+      });
+
+      renderWithProviders(<PlayerAvatar name="Alice" playerId={1} />);
+
+      const avatar = screen.getByRole("img", { name: "Alice" });
+      expect(avatar).toHaveTextContent("AL");
+      expect(avatar.style.backgroundColor).toBeTruthy();
+      expect(avatar.querySelector("img")).toBeNull();
+    });
+
+    it("renders colored initials avatar without img tag when theme is noel", () => {
+      mockUseTheme.mockReturnValue({
+        forcedTheme: undefined,
+        resolvedTheme: "noel",
+        setTheme: vi.fn(),
+        systemTheme: undefined,
+        theme: "noel",
+        themes: ["light", "dark", "doom", "halloween", "noel"],
+      });
+
+      renderWithProviders(<PlayerAvatar name="Bob" playerId={2} />);
+
+      const avatar = screen.getByRole("img", { name: "Bob" });
+      expect(avatar).toHaveTextContent("BO");
+      expect(avatar.style.backgroundColor).toBeTruthy();
+      expect(avatar.querySelector("img")).toBeNull();
+    });
+
+    it("falls back to initials avatar when custom theme has empty icons array even with initialsPosition below", async () => {
+      const { getThemeConfig } = await import("../../../services/themeRegistry") as { getThemeConfig: Mock };
+      getThemeConfig.mockReturnValue({
+        ...CUSTOM_THEMES.halloween,
+        avatars: {
+          icons: [],
+          initialsPosition: "below",
+        },
+      });
+      mockUseTheme.mockReturnValue({
+        forcedTheme: undefined,
+        resolvedTheme: "halloween",
+        setTheme: vi.fn(),
+        systemTheme: undefined,
+        theme: "halloween",
+        themes: ["light", "dark", "doom", "halloween", "noel"],
+      });
+
+      renderWithProviders(<PlayerAvatar name="Charlie" />);
+
+      const avatar = screen.getByRole("img", { name: "Charlie" });
+      expect(avatar).toHaveTextContent("CH");
+      expect(avatar.querySelector("img")).toBeNull();
     });
   });
 });

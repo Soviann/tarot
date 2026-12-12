@@ -266,7 +266,7 @@ export default function SessionPage() {
       </div>
 
       {!session.isActive && (
-        <div className="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+        <div className="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200 halloween:bg-amber-900/30 halloween:text-amber-200">
           <Lock size={16} />
           <span className="text-sm font-medium">Session terminée</span>
         </div>

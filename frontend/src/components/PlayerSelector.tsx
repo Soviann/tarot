@@ -217,9 +217,9 @@ export default function PlayerSelector({
                         aria-selected={isSelected}
                         className={`flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition-colors ${
                           isSelected
-                            ? "bg-accent-50 ring-2 ring-accent-500"
+                            ? "bg-accent-500/15 ring-2 ring-accent-500 dark:ring-accent-300 halloween:ring-accent-300"
                             : isHighlighted
-                              ? "bg-accent-100"
+                              ? "bg-surface-tertiary"
                               : "hover:bg-surface-secondary"
                         } ${isDisabled ? "cursor-not-allowed opacity-40" : ""}`}
                         id={`player-option-${player.id}`}
@@ -250,7 +250,7 @@ export default function PlayerSelector({
               {/* Bouton créer joueur */}
               <button
                 aria-label="Ajouter un joueur"
-                className="flex w-full items-center gap-2 border-t border-surface-border p-2 text-sm text-text-muted transition-colors hover:bg-surface-secondary hover:text-accent-500 dark:hover:text-accent-300"
+                className="flex w-full items-center gap-2 border-t border-surface-border p-2 text-sm text-text-muted transition-colors hover:bg-surface-secondary hover:text-accent-500 dark:hover:text-accent-300 halloween:hover:text-accent-300"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   openModal();
@@ -292,7 +292,7 @@ export default function PlayerSelector({
       <div className="flex flex-wrap items-center justify-center gap-2" data-testid="selected-chips">
         {selectedPlayers.map((player) => (
           <button
-            className="flex items-center gap-1 rounded-full bg-accent-100 py-1 pl-1 pr-2 text-sm font-medium text-accent-700 transition-colors hover:bg-accent-200"
+            className="flex items-center gap-1 rounded-full bg-accent-100 py-1 pl-1 pr-2 text-sm font-medium text-accent-700 transition-colors hover:bg-accent-200 dark:bg-accent-900/60 dark:text-accent-200 dark:ring-1 dark:ring-accent-400/50 dark:hover:bg-accent-800/70 halloween:bg-accent-900/60 halloween:text-accent-200 halloween:ring-1 halloween:ring-accent-400/50 halloween:hover:bg-accent-800/70"
             key={player.id}
             onClick={() => removePlayer(player.id)}
             type="button"
