@@ -13,6 +13,7 @@
   --animate-hint-fade: hint-fade 2s ease-in-out forwards;
   --animate-doom-traverse: doom-traverse 2s linear forwards;
   --animate-santa-sleigh-traverse: santa-sleigh-traverse 4.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  --animate-witch-traverse: witch-traverse 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 
 
   --color-accent-50: #eef3f9;
@@ -128,6 +129,24 @@
   }
   100% {
     transform: translate3d(calc(100vw + 750px), 0, 0) translateY(-50px);
+  }
+}
+
+@keyframes witch-traverse {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  25% {
+    transform: translate3d(calc(25vw + 130px), -28px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(calc(50vw + 260px), -8px, 0) rotate(-3deg);
+  }
+  75% {
+    transform: translate3d(calc(75vw + 390px), -36px, 0) rotate(3deg);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 560px), -18px, 0) rotate(-2deg);
   }
 }
 
