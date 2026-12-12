@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowLeftRight, ArrowUpDown, BarChart3, Lock, Plus, QrCode, Users } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowUpDown, BarChart3, Lock, Plus, QrCode, Square, Users, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import NotFound from "./NotFound";
@@ -29,6 +29,7 @@ import { useReorderPlayers } from "../hooks/useReorderPlayers";
 import { useSession } from "../hooks/useSession";
 import { useSessionGames } from "../hooks/useSessionGames";
 import { useShake } from "../hooks/useShake";
+import { useSpeechSynthesis } from "../hooks/useSpeechSynthesis";
 import { toast } from "sonner";
 import { useUpdateDealer } from "../hooks/useUpdateDealer";
 import { useUpdateSessionGroup } from "../hooks/useUpdateSessionGroup";
@@ -38,6 +39,7 @@ import { apiFetch } from "../services/api";
 import { gameEvents } from "../services/gameEvents";
 import type { GameContext, MemeConfig } from "../services/memeSelector";
 import { selectMeme } from "../services/memeSelector";
+import { formatScoresForSpeech } from "../services/scoreSpeechFormatter";
 import type { Badge } from "../types/api";
 import { GameStatus } from "../types/enums";
 import { sortPlayersByOrder } from "../utils/playerOrder";
@@ -117,7 +119,30 @@ export default function SessionPage() {
   const [starModalOpen, setStarModalOpen] = useState(false);
   const [starPlayerId, setStarPlayerId] = useState<number | null>(null);
   const [swapModalOpen, setSwapModalOpen] = useState(false);
+  const { isSpeaking, isSupported: speechSupported, speak, stop } = useSpeechSynthesis();
   const [undoGameId, setUndoGameId] = useState<number | null>(null);
+
+  const completedGameCount = useMemo(
+    () =>
+      allGames
+        ? allGames.filter((g) => g.status === GameStatus.Completed).length
+        : completedGames.length,
+    [allGames, completedGames.length],
+  );
+
+  const handleReadScores = useCallback(() => {
+    if (isSpeaking) {
+      stop();
+      return;
+    }
+    if (!session) return;
+    const entries = session.cumulativeScores.map((s) => ({
+      playerName: s.playerName,
+      score: scoresInverted ? -s.score : s.score,
+    }));
+    const text = formatScoresForSpeech(entries, { gameCount: completedGameCount });
+    speak(text);
+  }, [completedGameCount, isSpeaking, scoresInverted, session, speak, stop]);
 
   const overflowItems: OverflowMenuItem[] = useMemo(() => {
     const items: OverflowMenuItem[] = [
@@ -220,7 +245,19 @@ export default function SessionPage() {
         <h1 className="text-lg font-bold text-text-primary">
           Session #{session.id}
         </h1>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          {speechSupported && (
+            <button
+              aria-label={isSpeaking ? "Arrêter la lecture des scores" : "Lire les scores"}
+              className="rounded-lg p-2 text-text-secondary hover:bg-surface-secondary disabled:opacity-40"
+              disabled={completedGameCount === 0}
+              onClick={handleReadScores}
+              title={isSpeaking ? "Arrêter la lecture" : "Lire les scores"}
+              type="button"
+            >
+              {isSpeaking ? <Square size={20} /> : <Volume2 size={20} />}
+            </button>
+          )}
           <OverflowMenu
             items={overflowItems}
             label="Actions de session"

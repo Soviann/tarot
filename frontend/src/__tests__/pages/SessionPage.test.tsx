@@ -22,6 +22,7 @@ import * as useReorderPlayersModule from "../../hooks/useReorderPlayers";
 import * as useSessionModule from "../../hooks/useSession";
 import * as useSessionGamesModule from "../../hooks/useSessionGames";
 import * as useShakeModule from "../../hooks/useShake";
+import * as useSpeechSynthesisModule from "../../hooks/useSpeechSynthesis";
 import * as useUpdateDealerModule from "../../hooks/useUpdateDealer";
 import * as useUpdateSessionGroupModule from "../../hooks/useUpdateSessionGroup";
 import * as apiModule from "../../services/api";
@@ -51,6 +52,7 @@ vi.mock("../../hooks/useAllSessionGames");
 vi.mock("../../hooks/useGameEventListener");
 vi.mock("../../hooks/useReorderPlayers");
 vi.mock("../../hooks/useShake");
+vi.mock("../../hooks/useSpeechSynthesis");
 vi.mock("../../hooks/useUpdateSessionGroup");
 vi.mock("../../services/gameEvents", () => ({
   gameEvents: { emit: vi.fn(), off: vi.fn(), on: vi.fn() },
@@ -186,6 +188,13 @@ function setupMocks(overrides?: {
   const createGameMutate = vi.fn();
   const fetchNextPage = vi.fn();
   const reorderMutate = vi.fn();
+
+  vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+    isSpeaking: false,
+    isSupported: false,
+    speak: vi.fn(),
+    stop: vi.fn(),
+  });
 
   vi.mocked(useAddStarModule.useAddStar).mockReturnValue({
     context: undefined,
@@ -1147,6 +1156,65 @@ describe("SessionPage", () => {
 
       // Session null → NotFound affiché
       expect(screen.getByRole("heading", { level: 1, name: /404/ })).toBeInTheDocument();
+    });
+
+    it("masque le bouton de lecture audio quand non supporté et le désactive sans donne", () => {
+      setupMocks();
+      renderWithProviders(<SessionPage />);
+      expect(screen.queryByRole("button", { name: "Lire les scores" })).not.toBeInTheDocument();
+
+      setupMocks({
+        allGames: [],
+        useSessionGames: {
+          data: { pageParams: [1], pages: [{ member: [], totalItems: 0 }] },
+        },
+      });
+      vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+        isSpeaking: false,
+        isSupported: true,
+        speak: vi.fn(),
+        stop: vi.fn(),
+      });
+      renderWithProviders(<SessionPage />);
+      expect(screen.getByRole("button", { name: "Lire les scores" })).toBeDisabled();
+    });
+
+    it("affiche le bouton de lecture audio quand supporté et lit les scores au clic", async () => {
+      setupMocks();
+      const speak = vi.fn();
+      const stop = vi.fn();
+      vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+        isSpeaking: false,
+        isSupported: true,
+        speak,
+        stop,
+      });
+
+      const user = userEvent.setup();
+      renderWithProviders(<SessionPage />);
+
+      const readButton = screen.getByRole("button", { name: "Lire les scores" });
+      await user.click(readButton);
+      expect(speak).toHaveBeenCalledTimes(1);
+      expect(speak.mock.calls[0][0]).toContain("Après 1 donne.");
+    });
+
+    it("arrête la lecture audio au clic quand la lecture est en cours", async () => {
+      setupMocks();
+      const stop = vi.fn();
+      vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+        isSpeaking: true,
+        isSupported: true,
+        speak: vi.fn(),
+        stop,
+      });
+
+      const user = userEvent.setup();
+      renderWithProviders(<SessionPage />);
+
+      const stopButton = screen.getByRole("button", { name: "Arrêter la lecture des scores" });
+      await user.click(stopButton);
+      expect(stop).toHaveBeenCalledTimes(1);
     });
   });
 });

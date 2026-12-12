@@ -1,10 +1,12 @@
-import { ArrowLeft, Download, Share2 } from "lucide-react";
+import { ArrowLeft, Download, Share2, Square, Volume2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ContractDistributionChart from "../components/ContractDistributionChart";
 import ContractSuccessRateTable from "../components/ContractSuccessRateTable";
 import { PlayerAvatar, ScoreDisplay, Spinner } from "../components/ui";
 import { useSessionSummary } from "../hooks/useSessionSummary";
+import { useSpeechSynthesis } from "../hooks/useSpeechSynthesis";
+import { formatScoresForSpeech } from "../services/scoreSpeechFormatter";
 import { toast } from "sonner";
 import type {
   ContractDistributionEntry,
@@ -339,8 +341,22 @@ export default function SessionSummary() {
   const { id } = useParams<{ id: string }>();
   const sessionId = Number(id);
   const { data: summary, isPending } = useSessionSummary(sessionId);
+  const { isSpeaking, isSupported: speechSupported, speak, stop } = useSpeechSynthesis();
   const summaryRef = useRef<HTMLDivElement>(null);
   const [isSharing, setIsSharing] = useState(false);
+
+  const handleReadSummary = useCallback(() => {
+    if (isSpeaking) {
+      stop();
+      return;
+    }
+    if (!summary) return;
+    const text = formatScoresForSpeech(summary.ranking, {
+      gameCount: summary.highlights.totalGames,
+      isFinal: true,
+    });
+    speak(text);
+  }, [isSpeaking, speak, stop, summary]);
 
   const handleShare = useCallback(async () => {
     if (!summaryRef.current) return;
@@ -430,6 +446,25 @@ export default function SessionSummary() {
 
       {/* Action buttons */}
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        {speechSupported && hasGames && (
+          <button
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-surface-secondary px-6 py-3 font-semibold text-text-primary transition-colors hover:bg-surface-secondary/80"
+            onClick={handleReadSummary}
+            type="button"
+          >
+            {isSpeaking ? (
+              <>
+                <Square className="size-5" />
+                Arrêter
+              </>
+            ) : (
+              <>
+                <Volume2 className="size-5" />
+                Écouter le classement
+              </>
+            )}
+          </button>
+        )}
         <button
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-primary/90 disabled:opacity-50"
           disabled={isSharing}

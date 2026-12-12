@@ -34,10 +34,10 @@ Reference for implementing without exploring. Jump straight to editing.
 | UI primitives | `components/ui/` | `ContractBadge`, `EmptyState`, `FAB`, `MetricCard`, `Modal`, `OverflowMenu`, `Pagination` (LoadMoreButton), `PlayerAvatar`, `ScoreDisplay`, `SearchInput`, `Select`, `Spinner`, `Stepper`, `UndoFAB` + `index.ts` barrel |
 | Hooks (queries) | `hooks/` | `useGame`, `useHeadToHead`, `usePlayers`, `useSession`, `useSessionFreshness`, `useSessionSummary`, `useSessions`, `useSessionGames`, `useAllSessionGames`, `useGlobalStats`, `usePlayerStats`, `usePlayerGroup`, `usePlayerGroups` |
 | Hooks (mutations) | `hooks/` | `useCreatePlayer`, `useCreateSession`, `useCreateGame`, `useCompleteGame`, `useCloseSession`, `useCloseGroupSessions`, `useDeleteGame`, `useAddStar`, `useAwardKonamiBadge`, `useReorderPlayers`, `useUpdateDealer`, `useUpdatePlayer`, `useCreatePlayerGroup`, `useUpdatePlayerGroup`, `useDeletePlayerGroup`, `useUpdateSessionGroup` |
-| Hooks (other) | `hooks/` | `useCheatCode`, `useDebounce`, `useGameEventListener`, `useKonamiCode`, `usePinchZoom`, `useResetOnOpen`, `useShake`, `useTextNormalizer`, `useThemeSounds`, `useVoiceScoring` |
+| Hooks (other) | `hooks/` | `useCheatCode`, `useDebounce`, `useGameEventListener`, `useKonamiCode`, `usePinchZoom`, `useResetOnOpen`, `useShake`, `useSpeechSynthesis`, `useTextNormalizer`, `useThemeSounds`, `useVoiceScoring` |
 | Types | `types/` | `api.ts` (all TS interfaces), `enums.ts` (const-enums mirroring PHP) |
 | Utils | `utils/` | `playerOrder.ts` (`sortPlayersByOrder`) |
-| Services | `services/` | `api.ts` (`apiFetch<T>`, `ApiError`), `doomWeek.ts` (`isDoomWeek`, `getHintChance`), `scoreCalculator.ts`, `themeRegistry.ts` (`CUSTOM_THEMES`, `getThemeConfig`), `gameEvents.ts` (mitt), `voiceScoreParser.ts`, `memeSelector.ts` |
+| Services | `services/` | `api.ts` (`apiFetch<T>`, `ApiError`), `doomWeek.ts` (`isDoomWeek`, `getHintChance`), `scoreCalculator.ts`, `scoreSpeechFormatter.ts`, `themeRegistry.ts` (`CUSTOM_THEMES`, `getThemeConfig`), `gameEvents.ts` (mitt), `voiceScoreParser.ts`, `memeSelector.ts` |
 | Tests | `__tests__/` | Mirror structure. Mocks: `__tests__/mocks/recharts.tsx` |
 
 ## Routes

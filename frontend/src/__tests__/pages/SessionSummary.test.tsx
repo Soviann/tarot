@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import * as useSessionSummaryModule from "../../hooks/useSessionSummary";
+import * as useSpeechSynthesisModule from "../../hooks/useSpeechSynthesis";
 import SessionSummary from "../../pages/SessionSummary";
 import { renderWithProviders } from "../test-utils";
 
@@ -21,6 +22,7 @@ vi.mock("react-router-dom", async (importOriginal) => ({
 }));
 
 vi.mock("../../hooks/useSessionSummary");
+vi.mock("../../hooks/useSpeechSynthesis");
 
 vi.mock("html-to-image", () => ({
   toPng: vi.fn().mockRejectedValue(new Error("Share failed")),
@@ -82,6 +84,15 @@ const mockSummary = {
 };
 
 describe("SessionSummary page", () => {
+  beforeEach(() => {
+    vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+      isSpeaking: false,
+      isSupported: false,
+      speak: vi.fn(),
+      stop: vi.fn(),
+    });
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -354,5 +365,67 @@ describe("SessionSummary page", () => {
     expect(screen.getByText("Durée")).toBeInTheDocument();
     expect(screen.getByText("Donnes jouées")).toBeInTheDocument();
     expect(screen.getByText("Étoiles")).toBeInTheDocument();
+  });
+
+  it("hides audio button when unsupported or when session has no games", () => {
+    vi.mocked(useSessionSummaryModule.useSessionSummary).mockReturnValue({
+      data: mockSummary,
+      isPending: false,
+    } as ReturnType<typeof useSessionSummaryModule.useSessionSummary>);
+
+    const { rerender } = renderWithProviders(<SessionSummary />);
+    expect(screen.queryByRole("button", { name: "Écouter le classement" })).not.toBeInTheDocument();
+
+    vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+      isSpeaking: false,
+      isSupported: true,
+      speak: vi.fn(),
+      stop: vi.fn(),
+    });
+    vi.mocked(useSessionSummaryModule.useSessionSummary).mockReturnValue({
+      data: {
+        ...mockSummary,
+        highlights: { ...mockSummary.highlights, totalGames: 0 },
+      },
+      isPending: false,
+    } as ReturnType<typeof useSessionSummaryModule.useSessionSummary>);
+
+    rerender(<SessionSummary />);
+    expect(screen.queryByRole("button", { name: "Écouter le classement" })).not.toBeInTheDocument();
+  });
+
+  it("reads final ranking aloud when supported and stops on second click", async () => {
+    const speak = vi.fn();
+    const stop = vi.fn();
+
+    vi.mocked(useSessionSummaryModule.useSessionSummary).mockReturnValue({
+      data: mockSummary,
+      isPending: false,
+    } as ReturnType<typeof useSessionSummaryModule.useSessionSummary>);
+
+    vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+      isSpeaking: false,
+      isSupported: true,
+      speak,
+      stop,
+    });
+
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<SessionSummary />);
+
+    await user.click(screen.getByRole("button", { name: "Écouter le classement" }));
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak.mock.calls[0][0]).toContain("Classement final.");
+
+    vi.mocked(useSpeechSynthesisModule.useSpeechSynthesis).mockReturnValue({
+      isSpeaking: true,
+      isSupported: true,
+      speak,
+      stop,
+    });
+
+    rerender(<SessionSummary />);
+    await user.click(screen.getByRole("button", { name: "Arrêter" }));
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });
