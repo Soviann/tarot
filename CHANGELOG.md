@@ -8,7 +8,12 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ### Added
 
+- **Ambiance visuelle et sonore Halloween** : ajout de toiles d'araignée, de chauves-souris et de braises animées lorsque le thème est actif, d'un chapeau de sorcière pour l'icône du donneur sur le tableau des scores, d'un rire de sorcière lors des défaites de l'attaque (50 % de chance) et des variantes Halloween et Noël sur les 35 badges de la page d'aide.
 - **Thème saisonnier Halloween** : activation automatique du 25 octobre au 2 novembre avec une palette sombre orange, violet et vert conforme WCAG AA, une icône citrouille sur le bouton de thème de l'accueil, des variantes Halloween pour les 35 badges et un passage aléatoire de sorcière sur son balai (15 % de chance en fin de donne). Le suivi des préférences reste indépendant du thème de Noël.
+
+### Fixed
+
+- **Effets sonores des thèmes** : évite le déclenchement en double des sons en fin de donne en ne montant qu'un seul écouteur dans l'application.
 
 ## [1.9.0] - 2026-12-12
 

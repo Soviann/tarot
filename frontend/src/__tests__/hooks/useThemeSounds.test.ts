@@ -16,6 +16,7 @@ const mockAudioInstances: { src: string }[] = [];
 
 beforeEach(() => {
   vi.useFakeTimers();
+  mockPlay.mockClear();
   mockAudioInstances.length = 0;
   vi.stubGlobal(
     "Audio",
@@ -32,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.clearAllMocks();
   vi.restoreAllMocks();
   gameEvents.all.clear();
   mockResolvedTheme = "doom";
@@ -161,5 +163,64 @@ describe("useThemeSounds", () => {
     result.current.playActivation("nonexistent");
 
     expect(mockAudioInstances).toHaveLength(0);
+  });
+
+  describe("halloween theme", () => {
+    beforeEach(() => {
+      mockResolvedTheme = "halloween";
+    });
+
+    it.each([0.25, 0.499])(
+      "plays witch-laugh once on attack loss when Math.random() is %s",
+      (randomValue) => {
+        vi.spyOn(Math, "random").mockReturnValue(randomValue);
+        renderHook(() => useThemeSounds());
+
+        gameEvents.emit(
+          "game:completed",
+          makeEvent({ context: { ...makeEvent().context, attackWins: false, takerScore: -40 } }),
+        );
+
+        expect(mockAudioInstances).toHaveLength(1);
+        expect(mockAudioInstances[0].src).toBe("/sounds/halloween/witch-laugh.wav");
+        expect(mockPlay).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("does not play sound on attack loss when Math.random() reaches 0.5", () => {
+      vi.spyOn(Math, "random").mockReturnValue(0.5);
+      renderHook(() => useThemeSounds());
+
+      gameEvents.emit(
+        "game:completed",
+        makeEvent({ context: { ...makeEvent().context, attackWins: false, takerScore: -40 } }),
+      );
+
+      expect(mockAudioInstances).toHaveLength(0);
+      expect(mockPlay).not.toHaveBeenCalled();
+    });
+
+    it("does not play sound or call Math.random on attack win", () => {
+      const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
+      renderHook(() => useThemeSounds());
+
+      gameEvents.emit(
+        "game:completed",
+        makeEvent({ context: { ...makeEvent().context, attackWins: true, takerScore: 40 } }),
+      );
+
+      expect(mockAudioInstances).toHaveLength(0);
+      expect(mockPlay).not.toHaveBeenCalled();
+      expect(randomSpy).not.toHaveBeenCalled();
+    });
+
+    it("playActivation does nothing for halloween (no activationSound)", () => {
+      const { result } = renderHook(() => useThemeSounds());
+
+      result.current.playActivation("halloween");
+
+      expect(mockAudioInstances).toHaveLength(0);
+      expect(mockPlay).not.toHaveBeenCalled();
+    });
   });
 });
