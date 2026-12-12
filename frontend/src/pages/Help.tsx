@@ -4,60 +4,60 @@ import { Link } from "react-router-dom";
 import BadgeEmoji from "../components/BadgeEmoji";
 
 // Source : backend/src/Enum/BadgeType.php — mettre à jour si les badges changent.
-const BADGE_CATEGORIES: { category: string; badges: { description: string; emoji: string; label: string; type?: string }[] }[] = [
+export const BADGE_CATEGORIES: { badges: { description: string; emoji: string; label: string; type: string }[]; category: string }[] = [
   {
     category: "Progression",
     badges: [
-      { description: "Jouer sa première donne", emoji: "🎮", label: "Première donne" },
-      { description: "Jouer 100 donnes", emoji: "💯", label: "Centurion" },
-      { description: "Jouer 10 sessions", emoji: "🔟", label: "Habitué" },
+      { description: "Jouer sa première donne", emoji: "🎮", label: "Première donne", type: "first_game" },
+      { description: "Jouer 100 donnes", emoji: "💯", label: "Centurion", type: "centurion" },
+      { description: "Jouer 10 sessions", emoji: "🔟", label: "Habitué", type: "regular" },
       { description: "Obtenir tous les autres badges", emoji: "⚾", label: "Attrapez-les tous", type: "catch_them_all" },
     ],
   },
   {
     category: "Performance",
     badges: [
-      { description: "5 victoires consécutives comme preneur", emoji: "🔥", label: "Inarrêtable" },
-      { description: "Réussir un Chelem annoncé", emoji: "👑", label: "Premier Chelem" },
-      { description: "Tenter une Garde Contre", emoji: "⚔️", label: "Kamikaze" },
-      { description: "Réussir une Garde Sans", emoji: "🎯", label: "Sans filet" },
-      { description: "Réussir 5 Petits au bout", emoji: "🃏", label: "Petit malin" },
-      { description: "10 victoires en défense d'affilée", emoji: "🛡️", label: "Muraille" },
-      { description: "Tenter un chelem annoncé", emoji: "🎲", label: "Audacieux" },
-      { description: "Réussir une garde contre", emoji: "🏆", label: "Garde contre réussie" },
-      { description: "Réussir un chelem non annoncé", emoji: "🎩", label: "Chelem surprise" },
-      { description: "Déclarer une poignée triple", emoji: "🤲", label: "Poignée triple" },
-      { description: "Gagner avec 0 bout", emoji: "🎯", label: "Zéro bout" },
-      { description: "Gagner en s'appelant soi-même", emoji: "🤙", label: "Auto-appel" },
-      { description: "Gagner à +10 points du contrat", emoji: "💪", label: "Confortable +10" },
-      { description: "Gagner à +20 points du contrat", emoji: "🦾", label: "Confortable +20" },
-      { description: "Gagner à +30 points du contrat", emoji: "🔥", label: "Confortable +30" },
-      { description: "Gagner à +40 points du contrat", emoji: "🌋", label: "Confortable +40" },
-      { description: "Gagner à +50 points du contrat", emoji: "☀️", label: "Confortable +50" },
-      { description: "Remporter une donne avec exactement 0 points de marge", emoji: "⚖️", label: "Main du destin" },
+      { description: "5 victoires consécutives comme preneur", emoji: "🔥", label: "Inarrêtable", type: "champion_streak" },
+      { description: "Réussir un Chelem annoncé", emoji: "👑", label: "Premier Chelem", type: "first_chelem" },
+      { description: "Tenter une Garde Contre", emoji: "⚔️", label: "Kamikaze", type: "kamikaze" },
+      { description: "Réussir une Garde Sans", emoji: "🎯", label: "Sans filet", type: "no_net" },
+      { description: "Réussir 5 Petits au bout", emoji: "🃏", label: "Petit malin", type: "petit_malin" },
+      { description: "10 victoires en défense d'affilée", emoji: "🛡️", label: "Muraille", type: "wall" },
+      { description: "Tenter un chelem annoncé", emoji: "🎲", label: "Audacieux", type: "audacious" },
+      { description: "Réussir une garde contre", emoji: "🏆", label: "Garde contre réussie", type: "garde_contre_won" },
+      { description: "Réussir un chelem non annoncé", emoji: "🎩", label: "Chelem surprise", type: "surprise_chelem" },
+      { description: "Déclarer une poignée triple", emoji: "🤲", label: "Poignée triple", type: "triple_poignee" },
+      { description: "Gagner avec 0 bout", emoji: "🎯", label: "Zéro bout", type: "zero_bout" },
+      { description: "Gagner en s'appelant soi-même", emoji: "🤙", label: "Auto-appel", type: "self_caller" },
+      { description: "Gagner à +10 points du contrat", emoji: "💪", label: "Confortable +10", type: "comfortable_10" },
+      { description: "Gagner à +20 points du contrat", emoji: "🦾", label: "Confortable +20", type: "comfortable_20" },
+      { description: "Gagner à +30 points du contrat", emoji: "🔥", label: "Confortable +30", type: "comfortable_30" },
+      { description: "Gagner à +40 points du contrat", emoji: "🌋", label: "Confortable +40", type: "comfortable_40" },
+      { description: "Gagner à +50 points du contrat", emoji: "☀️", label: "Confortable +50", type: "comfortable_50" },
+      { description: "Remporter une donne avec exactement 0 points de marge", emoji: "⚖️", label: "Main du destin", type: "destiny_hand" },
     ],
   },
   {
     category: "Fun",
     badges: [
-      { description: "Remonter de dernier à premier en une session", emoji: "📈", label: "Comeback" },
-      { description: "Finir dernier 5 fois", emoji: "💀", label: "Lanterne rouge" },
-      { description: "Recevoir 10 étoiles", emoji: "⭐", label: "Collectionneur d'étoiles" },
-      { description: "Perdre à moins de 2 points du contrat", emoji: "😓", label: "Si près du but" },
-      { description: "Perdre avec 3 bouts", emoji: "🤦", label: "3 bouts pour rien" },
-      { description: "5 défaites consécutives comme preneur", emoji: "📉", label: "Série noire" },
-      { description: "Recevoir 20 étoiles", emoji: "🌟", label: "Étoile montante" },
-      { description: "3 étoiles en moins de 2 heures", emoji: "☄️", label: "Pluie d'étoiles" },
+      { description: "Remonter de dernier à premier en une session", emoji: "📈", label: "Comeback", type: "comeback" },
+      { description: "Finir dernier 5 fois", emoji: "💀", label: "Lanterne rouge", type: "last_place" },
+      { description: "Recevoir 10 étoiles", emoji: "⭐", label: "Collectionneur d'étoiles", type: "star_collector" },
+      { description: "Perdre à moins de 2 points du contrat", emoji: "😓", label: "Si près du but", type: "close_call" },
+      { description: "Perdre avec 3 bouts", emoji: "🤦", label: "3 bouts pour rien", type: "three_outliers_loss" },
+      { description: "5 défaites consécutives comme preneur", emoji: "📉", label: "Série noire", type: "losing_streak" },
+      { description: "Recevoir 20 étoiles", emoji: "🌟", label: "Étoile montante", type: "rising_star" },
+      { description: "3 étoiles en moins de 2 heures", emoji: "☄️", label: "Pluie d'étoiles", type: "star_shower" },
       { description: "???", emoji: "🕹️", label: "???", type: "konami" },
     ],
   },
   {
     category: "Social",
     badges: [
-      { description: "Appeler le même partenaire 5 fois de suite", emoji: "📞", label: "Appel à un ami" },
-      { description: "Jouer une session de plus de 3 heures", emoji: "⏰", label: "Marathon" },
-      { description: "Jouer une donne après minuit", emoji: "🌙", label: "Noctambule" },
-      { description: "Jouer avec 10 joueurs différents", emoji: "👥", label: "Sociable" },
+      { description: "Appeler le même partenaire 5 fois de suite", emoji: "📞", label: "Appel à un ami", type: "friend_caller" },
+      { description: "Jouer une session de plus de 3 heures", emoji: "⏰", label: "Marathon", type: "marathon" },
+      { description: "Jouer une donne après minuit", emoji: "🌙", label: "Noctambule", type: "night_owl" },
+      { description: "Jouer avec 10 joueurs différents", emoji: "👥", label: "Sociable", type: "social" },
     ],
   },
 ];
@@ -512,7 +512,7 @@ export default function Help() {
               <div className="mt-2 space-y-2">
                 {badges.map((badge) => (
                   <div key={badge.label} className="flex items-start gap-3">
-                    <BadgeEmoji className="text-xl" emoji={badge.emoji} type={badge.type ?? ""} />
+                    <BadgeEmoji className="text-xl" emoji={badge.emoji} type={badge.type} />
                     <div>
                       <span className="text-sm font-medium text-text-primary">{badge.label}</span>
                       <p className="text-xs text-text-muted">{badge.description}</p>
