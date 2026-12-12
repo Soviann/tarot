@@ -6,24 +6,50 @@ import SessionList from "../components/SessionList";
 import { useCreateSession } from "../hooks/useCreateSession";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { getSeasonYear, SEASONAL_DISMISSED_KEY } from "../hooks/useSeasonalTheme";
+import { getSeasonalDismissedKey, getSeasonYear } from "../hooks/useSeasonalTheme";
 import { isChristmasPeriod } from "../services/christmasSeason";
+import { isHalloweenPeriod } from "../services/halloweenSeason";
 import { getThemeConfig } from "../services/themeRegistry";
 import type { Session } from "../types/api";
 
 const REQUIRED_PLAYERS = 5;
 
+function PumpkinIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-5 text-orange-400 lg:size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
+      <path d="M12 6c0-1.5.8-2.8 2-3.5" />
+      <path d="M12 6.8C10.5 5.8 7 5.8 5 8.5c-2 2.5-2 6.5 0 9 2 2.5 5.2 2.5 7 1.7 1.8.8 5 .8 7-1.7 2-2.5 2-6.5 0-9-2-2.7-5.5-2.7-7-1.7Z" />
+      <path d="M8.5 11.2 10 13.2H7.2Z" fill="currentColor" stroke="none" />
+      <path d="M15.5 11.2 16.8 13.2H14Z" fill="currentColor" stroke="none" />
+      <path d="M8.5 15.6l1.7 1.2 1.8-1 1.8 1 1.7-1.2" />
+    </svg>
+  );
+}
+
 function ThemeToggle({ resolvedTheme, setTheme }: { resolvedTheme?: string; setTheme: (t: string) => void }) {
   const customTheme = getThemeConfig(resolvedTheme);
-  const inChristmasSeason = isChristmasPeriod();
 
   const handleToggle = () => {
-    if (resolvedTheme === "noel") {
-      localStorage.setItem(SEASONAL_DISMISSED_KEY, getSeasonYear());
+    if (resolvedTheme === "noel" || resolvedTheme === "halloween") {
+      localStorage.setItem(
+        getSeasonalDismissedKey(resolvedTheme),
+        getSeasonYear(new Date(), resolvedTheme),
+      );
       setTheme("light");
     } else if (resolvedTheme === "dark") {
-      if (inChristmasSeason) {
+      if (isChristmasPeriod()) {
         setTheme("noel");
+      } else if (isHalloweenPeriod()) {
+        setTheme("halloween");
       } else {
         setTheme("light");
       }
@@ -45,7 +71,9 @@ function ThemeToggle({ resolvedTheme, setTheme }: { resolvedTheme?: string; setT
     >
       {resolvedTheme === "noel" ? (
         <img alt="noel" className="size-5 lg:size-6" src="/images/noel/santa-hat.png" />
-      ) : customTheme ? (
+      ) : resolvedTheme === "halloween" ? (
+        <PumpkinIcon />
+      ) : customTheme?.logo ? (
         <img alt={customTheme.name} className="size-5 lg:size-6" src={customTheme.logo} />
       ) : resolvedTheme === "dark" ? (
         <Sun className="size-5 lg:size-6" />

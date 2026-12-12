@@ -5,6 +5,9 @@ import * as useCreatePlayerModule from "../../hooks/useCreatePlayer";
 import * as useCreateSessionModule from "../../hooks/useCreateSession";
 import * as usePlayersModule from "../../hooks/usePlayers";
 import * as useSessionsModule from "../../hooks/useSessions";
+import { getSeasonalDismissedKey } from "../../hooks/useSeasonalTheme";
+import { CUSTOM_THEME_NAMES } from "../../services/themeRegistry";
+import * as themeRegistry from "../../services/themeRegistry";
 import { renderWithProviders } from "../test-utils";
 
 vi.mock("../../hooks/useCreatePlayer");
@@ -166,7 +169,11 @@ async function searchFor(text: string) {
 describe("Home page", () => {
   afterEach(() => {
     vi.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
     mockNavigate.mockReset();
+    localStorage.clear();
+    document.documentElement.classList.remove("light", "dark", ...CUSTOM_THEME_NAMES);
   });
 
   it("renders sessions section before player selection", () => {
@@ -357,6 +364,8 @@ describe("Home page", () => {
   });
 
   it("toggles back to light mode on second click", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 5, 15, 12, 0, 0));
     setupMocks();
     localStorage.clear();
     document.documentElement.classList.remove("dark");
@@ -367,5 +376,112 @@ describe("Home page", () => {
     await userEvent.click(toggle);
 
     expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+  });
+
+  it("cycles halloween -> light -> dark -> halloween during Halloween period and renders inline pumpkin SVG", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 9, 31, 20, 0, 0));
+    localStorage.setItem("theme", "halloween");
+    setupMocks();
+    renderWithProviders(<Home />);
+
+    expect(document.documentElement.classList.contains("halloween")).toBe(true);
+
+    const toggle = screen.getByRole("button", { name: /thème/i });
+    const pumpkinSvg = toggle.querySelector("svg");
+    expect(pumpkinSvg).toBeInTheDocument();
+    expect(pumpkinSvg).toHaveAttribute("aria-hidden", "true");
+    expect(pumpkinSvg).toHaveClass("text-orange-400");
+    expect(toggle.querySelector("img")).not.toBeInTheDocument();
+
+    // halloween -> light (persists Halloween dismissal without touching Christmas)
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("halloween")).toBe(false);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(localStorage.getItem(getSeasonalDismissedKey("halloween"))).toBe("2026");
+    expect(localStorage.getItem(getSeasonalDismissedKey("noel"))).toBeNull();
+
+    // light -> dark
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    // dark -> halloween
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.classList.contains("halloween")).toBe(true);
+  });
+
+  it.each([
+    ["Oct 25 start boundary", new Date(2026, 9, 25, 0, 0, 0), true],
+    ["Nov 2 end boundary", new Date(2026, 10, 2, 23, 59, 59), true],
+    ["Oct 24 before period", new Date(2026, 9, 24, 23, 59, 59), false],
+    ["Nov 3 after period", new Date(2026, 10, 3, 0, 0, 0), false],
+  ])("handles dark toggle boundary on %s", async (_label, date, expectsHalloween) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(date);
+    localStorage.setItem("theme", "dark");
+    setupMocks();
+    renderWithProviders(<Home />);
+
+    const toggle = screen.getByRole("button", { name: /thème/i });
+    await userEvent.click(toggle);
+
+    expect(document.documentElement.classList.contains("halloween")).toBe(expectsHalloween);
+    expect(document.documentElement.classList.contains("light")).toBe(!expectsHalloween);
+  });
+
+  it("returns from halloween to light outside Halloween period", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 10, 12, 0, 0));
+    localStorage.setItem("theme", "halloween");
+    setupMocks();
+    renderWithProviders(<Home />);
+
+    const toggle = screen.getByRole("button", { name: /thème/i });
+    await userEvent.click(toggle);
+
+    expect(document.documentElement.classList.contains("halloween")).toBe(false);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+  });
+
+  it("keeps Christmas toggle cycle and storage key independent during Christmas period", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+    localStorage.setItem("theme", "noel");
+    setupMocks();
+    renderWithProviders(<Home />);
+
+    const toggle = screen.getByRole("button", { name: /thème/i });
+    expect(toggle.querySelector("img")).toHaveAttribute("src", "/images/noel/santa-hat.png");
+
+    // noel -> light
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(localStorage.getItem(getSeasonalDismissedKey("noel"))).toBe("2026");
+    expect(localStorage.getItem(getSeasonalDismissedKey("halloween"))).toBeNull();
+
+    // light -> dark -> noel
+    await userEvent.click(toggle);
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("noel")).toBe(true);
+  });
+
+  it("guards against empty logo on fallback custom themes without rendering a broken img", async () => {
+    const baseConfig = themeRegistry.getThemeConfig("doom")!;
+    vi.spyOn(themeRegistry, "getThemeConfig").mockReturnValue({
+      ...baseConfig,
+      logo: "",
+    });
+    localStorage.setItem("theme", "doom");
+    setupMocks();
+    renderWithProviders(<Home />);
+
+    const toggle = screen.getByRole("button", { name: /thème/i });
+    expect(toggle.querySelector("img")).not.toBeInTheDocument();
+    expect(toggle.querySelector("svg")).toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
   });
 });
