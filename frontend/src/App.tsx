@@ -7,6 +7,7 @@ import { toast, Toaster } from "sonner";
 import ChristmasSnowfall from "./components/ChristmasSnowfall";
 import DoomHint from "./components/DoomHint";
 import { ErrorFallback } from "./components/ErrorFallback";
+import HalloweenAmbience from "./components/HalloweenAmbience";
 import Layout from "./components/Layout";
 import SantaSleighOverlay from "./components/SantaSleighOverlay";
 import ThemeSplash from "./components/ThemeSplash";
@@ -38,9 +39,14 @@ const ReactQueryDevtools = import.meta.env.DEV
     )
   : () => null;
 
-function ThemeCheatCodeHandler({ config }: { config: ThemeConfig }) {
+function ThemeCheatCodeHandler({
+  config,
+  playActivation,
+}: {
+  config: ThemeConfig;
+  playActivation: (themeName: string) => void;
+}) {
   const { setTheme } = useTheme();
-  const { playActivation } = useThemeSounds();
   const [showSplash, setShowSplash] = useState(false);
 
   const handleActivate = useCallback(() => {
@@ -62,13 +68,14 @@ function ThemeCheatCodeHandler({ config }: { config: ThemeConfig }) {
 function ThemeEasterEgg() {
   useTextNormalizer();
   useSeasonalTheme();
+  const { playActivation } = useThemeSounds();
 
   return (
     <>
       {Object.values(CUSTOM_THEMES)
         .filter((config) => config.triggerNames.length > 0)
         .map((config) => (
-          <ThemeCheatCodeHandler config={config} key={config.name} />
+          <ThemeCheatCodeHandler config={config} key={config.name} playActivation={playActivation} />
         ))}
     </>
   );
@@ -119,6 +126,7 @@ export default function App() {
           </BrowserRouter>
           <DoomHint />
           <ChristmasSnowfall />
+          <HalloweenAmbience />
           <SantaSleighOverlay />
           <WitchOverlay />
           <ThemeEasterEgg />
