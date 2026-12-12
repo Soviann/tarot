@@ -4,6 +4,7 @@ import type { RenderOptions } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
 import { MemoryRouter } from "react-router-dom";
+import { CUSTOM_THEME_NAMES } from "../services/themeRegistry";
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -17,7 +18,12 @@ function createTestQueryClient() {
 function AllProviders({ children }: { children: ReactNode }) {
   const queryClient = createTestQueryClient();
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem={false}
+      themes={["light", "dark", ...CUSTOM_THEME_NAMES]}
+    >
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>{children}</MemoryRouter>
       </QueryClientProvider>

@@ -87,6 +87,8 @@ async function searchFor(text: string) {
 
 describe("PlayerSelector", () => {
   afterEach(() => {
+    localStorage.clear();
+    document.documentElement.className = "";
     vi.clearAllMocks();
   });
 
@@ -646,5 +648,83 @@ describe("PlayerSelector", () => {
     // Bob should appear in chips (selected) but not in the list
     const chipArea = screen.getByTestId("selected-chips");
     expect(chipArea).toHaveTextContent("Bob");
+  });
+
+  describe("theme contrast and avatar guards", () => {
+    it("uses dark-safe and halloween-safe classes on selected and highlighted options instead of light accent-50/accent-100", async () => {
+      setupMocks();
+      renderWithProviders(
+        <PlayerSelector onSelectionChange={vi.fn()} selectedPlayerIds={[1]} />,
+      );
+
+      await searchFor("a");
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+
+      const options = screen.getAllByRole("option");
+      const selectedOption = options[0];
+      const highlightedOption = options[1];
+
+      expect(selectedOption).toHaveClass(
+        "bg-accent-500/15",
+        "ring-2",
+        "ring-accent-500",
+        "dark:ring-accent-300",
+        "halloween:ring-accent-300",
+      );
+      expect(selectedOption).not.toHaveClass("bg-accent-50");
+
+      expect(highlightedOption).toHaveClass("bg-surface-tertiary");
+      expect(highlightedOption).not.toHaveClass("bg-accent-100");
+    });
+
+    it("includes halloween hover accent class on Nouveau joueur button", async () => {
+      setupMocks();
+      renderWithProviders(
+        <PlayerSelector onSelectionChange={vi.fn()} selectedPlayerIds={[]} />,
+      );
+
+      await searchFor("a");
+
+      const createButton = screen.getByRole("button", { name: "Ajouter un joueur" });
+      expect(createButton).toHaveClass(
+        "dark:hover:text-accent-300",
+        "halloween:hover:text-accent-300",
+      );
+    });
+
+    it("uses dark-safe and halloween-safe classes on selected player chips", () => {
+      setupMocks();
+      renderWithProviders(
+        <PlayerSelector onSelectionChange={vi.fn()} selectedPlayerIds={[1]} />,
+      );
+
+      const chipArea = screen.getByTestId("selected-chips");
+      const chipButton = chipArea.querySelector("button");
+      expect(chipButton).toHaveClass(
+        "dark:bg-accent-900/60",
+        "dark:text-accent-200",
+        "dark:ring-1",
+        "dark:ring-accent-400/50",
+        "dark:hover:bg-accent-800/70",
+        "halloween:bg-accent-900/60",
+        "halloween:text-accent-200",
+        "halloween:ring-1",
+        "halloween:ring-accent-400/50",
+        "halloween:hover:bg-accent-800/70",
+      );
+    });
+
+    it("renders standard initials avatars without broken images when halloween theme is active", async () => {
+      localStorage.setItem("theme", "halloween");
+      setupMocks();
+      const { container } = renderWithProviders(
+        <PlayerSelector onSelectionChange={vi.fn()} selectedPlayerIds={[1]} />,
+      );
+
+      await searchFor("a");
+
+      expect(container.querySelectorAll("img")).toHaveLength(0);
+      expect(screen.getAllByRole("img", { name: "Alice" }).length).toBeGreaterThanOrEqual(1);
+    });
   });
 });

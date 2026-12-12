@@ -10,6 +10,7 @@ import { ErrorFallback } from "./components/ErrorFallback";
 import Layout from "./components/Layout";
 import SantaSleighOverlay from "./components/SantaSleighOverlay";
 import ThemeSplash from "./components/ThemeSplash";
+import WitchOverlay from "./components/WitchOverlay";
 import { useCheatCode } from "./hooks/useCheatCode";
 import { useSeasonalTheme } from "./hooks/useSeasonalTheme";
 import { useTextNormalizer } from "./hooks/useTextNormalizer";
@@ -64,9 +65,11 @@ function ThemeEasterEgg() {
 
   return (
     <>
-      {Object.values(CUSTOM_THEMES).map((config) => (
-        <ThemeCheatCodeHandler config={config} key={config.name} />
-      ))}
+      {Object.values(CUSTOM_THEMES)
+        .filter((config) => config.triggerNames.length > 0)
+        .map((config) => (
+          <ThemeCheatCodeHandler config={config} key={config.name} />
+        ))}
     </>
   );
 }
@@ -117,6 +120,7 @@ export default function App() {
           <DoomHint />
           <ChristmasSnowfall />
           <SantaSleighOverlay />
+          <WitchOverlay />
           <ThemeEasterEgg />
           <ThemedToaster />
           {import.meta.env.DEV && (

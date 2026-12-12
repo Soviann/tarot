@@ -1,13 +1,44 @@
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { isChristmasPeriod } from "../services/christmasSeason";
+import { isHalloweenPeriod } from "../services/halloweenSeason";
 
-export const SEASONAL_APPLIED_KEY = "seasonal_theme_applied";
-export const SEASONAL_DISMISSED_KEY = "seasonal_theme_dismissed";
+export type SeasonalTheme = "halloween" | "noel";
 
-export function getSeasonYear(now: Date = new Date()): string {
+interface SeasonalDefinition {
+  isActive: (now: Date) => boolean;
+  theme: SeasonalTheme;
+}
+
+const SEASONAL_THEMES: readonly SeasonalDefinition[] = [
+  { isActive: isHalloweenPeriod, theme: "halloween" },
+  { isActive: isChristmasPeriod, theme: "noel" },
+];
+
+function buildSeasonalStorageKey(kind: "applied" | "dismissed", theme: string): string {
+  if (!theme.trim()) {
+    throw new Error("Seasonal theme name must not be empty");
+  }
+  return `seasonal_theme_${kind}_${theme}`;
+}
+
+export function getSeasonalAppliedKey(theme: string): string {
+  return buildSeasonalStorageKey("applied", theme);
+}
+
+export function getSeasonalDismissedKey(theme: string): string {
+  return buildSeasonalStorageKey("dismissed", theme);
+}
+
+export function getSeasonYear(now: Date = new Date(), theme: string = "noel"): string {
+  if (Number.isNaN(now.getTime())) {
+    throw new RangeError("Invalid date");
+  }
   // If in January, the Christmas season started in previous year (e.g. Jan 2027 is 2026 season)
-  return now.getMonth() === 0 ? String(now.getFullYear() - 1) : String(now.getFullYear());
+  if (theme === "noel" && now.getMonth() === 0) {
+    return String(now.getFullYear() - 1);
+  }
+  return String(now.getFullYear());
 }
 
 export function useSeasonalTheme(now: Date = new Date()): void {
@@ -18,24 +49,37 @@ export function useSeasonalTheme(now: Date = new Date()): void {
     if (initialChecked.current) return;
     initialChecked.current = true;
 
-    const inSeason = isChristmasPeriod(now);
-    const seasonYear = getSeasonYear(now);
+    if (Number.isNaN(now.getTime())) return;
 
-    if (inSeason) {
-      const appliedYear = localStorage.getItem(SEASONAL_APPLIED_KEY);
-      const dismissedYear = localStorage.getItem(SEASONAL_DISMISSED_KEY);
+    let activatedTheme: SeasonalTheme | null = null;
+
+    for (const season of SEASONAL_THEMES) {
+      if (!season.isActive(now)) continue;
+
+      const seasonYear = getSeasonYear(now, season.theme);
+      const appliedYear = localStorage.getItem(getSeasonalAppliedKey(season.theme));
+      const dismissedYear = localStorage.getItem(getSeasonalDismissedKey(season.theme));
 
       // If this season has not been dismissed by the user and not yet applied
       if (dismissedYear !== seasonYear && appliedYear !== seasonYear) {
-        setTheme("noel");
-        localStorage.setItem(SEASONAL_APPLIED_KEY, seasonYear);
+        setTheme(season.theme);
+        localStorage.setItem(getSeasonalAppliedKey(season.theme), seasonYear);
+        activatedTheme = season.theme;
+        break;
       }
-    } else {
-      // Outside Christmas season, if noel was auto-applied, revert to system
-      const appliedYear = localStorage.getItem(SEASONAL_APPLIED_KEY);
-      if (appliedYear && (theme === "noel" || resolvedTheme === "noel")) {
-        setTheme("system");
-        localStorage.removeItem(SEASONAL_APPLIED_KEY);
+    }
+
+    for (const season of SEASONAL_THEMES) {
+      if (season.isActive(now)) continue;
+
+      const appliedKey = getSeasonalAppliedKey(season.theme);
+      const appliedYear = localStorage.getItem(appliedKey);
+
+      if (appliedYear && (theme === season.theme || resolvedTheme === season.theme)) {
+        localStorage.removeItem(appliedKey);
+        if (!activatedTheme) {
+          setTheme("system");
+        }
       }
     }
   }, [now, resolvedTheme, setTheme, theme]);

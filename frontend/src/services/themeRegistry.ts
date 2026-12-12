@@ -127,6 +127,24 @@ export const CUSTOM_THEMES: Record<string, ThemeConfig> = {
       fontWeight: "bold",
     },
   },
+  halloween: {
+    activationSound: "",
+    avatars: {
+      icons: [],
+      initialsPosition: "inside",
+    },
+    dealerIcon: "",
+    logo: "",
+    name: "halloween",
+    normalizeText: false,
+    selectSound: () => null,
+    sonnerTheme: "dark",
+    splashImage: "",
+    starIcons: [],
+    toastMessage: "",
+    toastStyle: {},
+    triggerNames: [],
+  },
   noel: {
     activationSound: NOEL_SOUNDS.hohoho,
     avatars: {

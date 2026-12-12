@@ -50,13 +50,13 @@ export default function Select<T extends string = string>({
         >
           {options.map((option) => (
             <ListboxOption
-              className="group flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors data-focus:bg-surface-secondary data-selected:font-semibold data-selected:text-accent-500 dark:data-selected:text-accent-300"
+              className="group flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors data-focus:bg-surface-secondary data-selected:font-semibold data-selected:text-accent-500 dark:data-selected:text-accent-300 halloween:data-selected:text-accent-300"
               key={option.value}
               value={option.value}
             >
               <span className="flex-1">{option.label}</span>
               <Check
-                className="invisible shrink-0 text-accent-500 group-data-selected:visible dark:text-accent-300"
+                className="invisible shrink-0 text-accent-500 group-data-selected:visible dark:text-accent-300 halloween:text-accent-300"
                 size={16}
               />
             </ListboxOption>

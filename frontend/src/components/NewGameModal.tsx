@@ -202,7 +202,7 @@ export default function NewGameModal({ createGame, currentDealerName, lastGameCo
         {lastGameConfig && (
           <div className="flex justify-center">
             <button
-              className="inline-flex items-center gap-1.5 rounded-lg border border-accent-500 px-3 py-1.5 text-xs font-medium text-accent-500 transition-colors hover:bg-accent-500/10 dark:border-accent-300 dark:text-accent-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-accent-500 px-3 py-1.5 text-xs font-medium text-accent-500 transition-colors hover:bg-accent-500/10 dark:border-accent-300 dark:text-accent-300 halloween:border-accent-300 halloween:text-accent-300"
               onClick={() => {
                 setSelectedContract(lastGameConfig.contract);
                 setSelectedTakerId(lastGameConfig.takerId);
@@ -222,7 +222,7 @@ export default function NewGameModal({ createGame, currentDealerName, lastGameCo
             {players.map((player) => (
               <button
                 className={`rounded-full p-0.5 transition-all ${
-                  selectedTakerId === player.id ? "ring-2 ring-accent-500" : ""
+                  selectedTakerId === player.id ? "ring-2 ring-accent-500 dark:ring-accent-300 halloween:ring-accent-300" : ""
                 }`}
                 key={player.id}
                 onClick={() => setSelectedTakerId(player.id)}
@@ -286,7 +286,7 @@ export default function NewGameModal({ createGame, currentDealerName, lastGameCo
                 <div className="flex flex-wrap justify-center gap-2">
                   <button
                     className={`rounded-xl px-3 py-2 text-sm font-medium transition-all ${
-                      selfCall ? "ring-2 ring-accent-500 bg-accent-500/10 text-accent-500 dark:text-accent-300 dark:ring-accent-300" : "bg-surface-secondary text-text-secondary"
+                      selfCall ? "ring-2 ring-accent-500 bg-accent-500/10 text-accent-500 dark:text-accent-300 dark:ring-accent-300 halloween:text-accent-300 halloween:ring-accent-300" : "bg-surface-secondary text-text-secondary"
                     }`}
                     onClick={() => { setSelfCall(true); setPartnerId(null); }}
                     type="button"
@@ -296,7 +296,7 @@ export default function NewGameModal({ createGame, currentDealerName, lastGameCo
                   {otherPlayers.map((player) => (
                     <button
                       className={`rounded-full p-0.5 transition-all ${
-                        partnerId === player.id && !selfCall ? "ring-2 ring-accent-500" : ""
+                        partnerId === player.id && !selfCall ? "ring-2 ring-accent-500 dark:ring-accent-300 halloween:ring-accent-300" : ""
                       } ${selfCall ? "opacity-40" : ""}`}
                       key={player.id}
                       onClick={() => { setSelfCall(false); setPartnerId(player.id); }}

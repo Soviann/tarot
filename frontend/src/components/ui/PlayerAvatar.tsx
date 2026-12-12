@@ -54,7 +54,7 @@ export default function PlayerAvatar({
   const { resolvedTheme } = useTheme();
   const themeConfig = getThemeConfig(resolvedTheme);
 
-  if (themeConfig) {
+  if (themeConfig && themeConfig.avatars.icons.length > 0) {
     const { avatars } = themeConfig;
     const iconIndex = playerId !== undefined ? playerId % avatars.icons.length : hashCode(name) % avatars.icons.length;
     const sizeClass = sizeClasses[size].split(" ")[0];

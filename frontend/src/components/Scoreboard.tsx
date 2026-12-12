@@ -76,6 +76,13 @@ export default function Scoreboard({
   // Nouveau tirage aléatoire uniquement quand le donneur change
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const suitPath = useMemo(() => pickRandomSuit(), [currentDealerId]);
+  const dealerBadgeIcon = themeConfig?.dealerIcon ? (
+    <img alt="" className="size-5 rounded-full" src={themeConfig.dealerIcon} />
+  ) : (
+    <svg className="size-3" fill="currentColor" viewBox="0 0 24 24">
+      <path d={suitPath} />
+    </svg>
+  );
 
   return (
     <div className="relative">
@@ -107,26 +114,14 @@ export default function Scoreboard({
                         onClick={onDealerChange}
                         type="button"
                       >
-                        {themeConfig ? (
-                          <img alt="" className="size-5 rounded-full" src={themeConfig.dealerIcon} />
-                        ) : (
-                          <svg className="size-3" fill="currentColor" viewBox="0 0 24 24">
-                            <path d={suitPath} />
-                          </svg>
-                        )}
+                        {dealerBadgeIcon}
                       </button>
                     ) : (
                       <span
                         className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-accent-500 text-white shadow-sm"
                         title="Donneur"
                       >
-                        {themeConfig ? (
-                          <img alt="" className="size-5 rounded-full" src={themeConfig.dealerIcon} />
-                        ) : (
-                          <svg className="size-3" fill="currentColor" viewBox="0 0 24 24">
-                            <path d={suitPath} />
-                          </svg>
-                        )}
+                        {dealerBadgeIcon}
                       </span>
                     ))}
                 </div>
@@ -143,7 +138,7 @@ export default function Scoreboard({
                     type="button"
                   >
                     {Array.from({ length: STARS_PER_PENALTY }, (_, i) =>
-                      themeConfig?.starIcons ? (
+                      themeConfig?.starIcons.length ? (
                         <img
                           alt=""
                           className={`size-3 ${i < currentStars ? "opacity-100" : "opacity-20"}`}

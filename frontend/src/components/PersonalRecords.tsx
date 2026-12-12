@@ -80,7 +80,7 @@ export default function PersonalRecords({ records }: Props) {
                 </span>
                 {record.gameId ? (
                   <button
-                    className="text-xs text-accent-500 hover:underline dark:text-accent-300"
+                    className="text-xs text-accent-500 hover:underline dark:text-accent-300 halloween:text-accent-300"
                     onClick={() => setSelectedGameId(record.gameId)}
                     type="button"
                   >
@@ -88,7 +88,7 @@ export default function PersonalRecords({ records }: Props) {
                   </button>
                 ) : record.sessionId ? (
                   <Link
-                    className="text-xs text-accent-500 hover:underline dark:text-accent-300"
+                    className="text-xs text-accent-500 hover:underline dark:text-accent-300 halloween:text-accent-300"
                     to={`/sessions/${record.sessionId}`}
                   >
                     Voir
