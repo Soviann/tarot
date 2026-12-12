@@ -191,14 +191,14 @@
     transform: translate3d(0, 12px, 0) scale(0.75);
   }
   15% {
-    opacity: 0.75;
+    opacity: 0.95;
   }
   50% {
-    opacity: 0.55;
+    opacity: 0.85;
     transform: translate3d(8px, -14vh, 0) scale(1);
   }
   85% {
-    opacity: 0.35;
+    opacity: 0.65;
   }
   100% {
     opacity: 0;

@@ -39,8 +39,8 @@ describe("HalloweenAmbience", () => {
 
     const cobwebs = screen.getAllByTestId("halloween-cobweb");
     expect(cobwebs).toHaveLength(2);
-    expect(cobwebs[0]).toHaveClass("left-0", "top-0", "opacity-20");
-    expect(cobwebs[1]).toHaveClass("right-0", "top-0", "opacity-20");
+    expect(cobwebs[0]).toHaveClass("left-0", "top-0", "opacity-55");
+    expect(cobwebs[1]).toHaveClass("right-0", "top-0", "opacity-55");
 
     const bats = screen.getAllByTestId("halloween-bat");
     expect(bats.length).toBeGreaterThanOrEqual(4);

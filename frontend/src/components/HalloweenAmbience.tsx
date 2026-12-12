@@ -29,9 +29,9 @@ const BATS: readonly BatConfig[] = [
     duration: "9s",
     id: 1,
     left: "8%",
-    opacity: 0.28,
+    opacity: 0.68,
     top: "14%",
-    width: "34px",
+    width: "40px",
   },
   {
     colorClass: "text-violet-300",
@@ -39,9 +39,9 @@ const BATS: readonly BatConfig[] = [
     duration: "11s",
     id: 2,
     left: "82%",
-    opacity: 0.24,
+    opacity: 0.62,
     top: "11%",
-    width: "28px",
+    width: "34px",
   },
   {
     colorClass: "text-text-muted",
@@ -49,9 +49,9 @@ const BATS: readonly BatConfig[] = [
     duration: "10s",
     id: 3,
     left: "22%",
-    opacity: 0.2,
+    opacity: 0.55,
     top: "28%",
-    width: "24px",
+    width: "30px",
   },
   {
     colorClass: "text-purple-400",
@@ -59,9 +59,9 @@ const BATS: readonly BatConfig[] = [
     duration: "8.5s",
     id: 4,
     left: "68%",
-    opacity: 0.26,
+    opacity: 0.65,
     top: "24%",
-    width: "32px",
+    width: "38px",
   },
   {
     colorClass: "text-violet-300",
@@ -69,9 +69,9 @@ const BATS: readonly BatConfig[] = [
     duration: "12s",
     id: 5,
     left: "88%",
-    opacity: 0.18,
+    opacity: 0.55,
     top: "42%",
-    width: "22px",
+    width: "28px",
   },
 ];
 
@@ -82,8 +82,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "8.5s",
     id: 1,
     left: "8%",
-    opacity: 0.45,
-    size: "4px",
+    opacity: 0.8,
+    size: "6px",
     top: "78%",
   },
   {
@@ -92,8 +92,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "9.8s",
     id: 2,
     left: "16%",
-    opacity: 0.4,
-    size: "3px",
+    opacity: 0.75,
+    size: "5px",
     top: "62%",
   },
   {
@@ -102,8 +102,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "11s",
     id: 3,
     left: "24%",
-    opacity: 0.35,
-    size: "5px",
+    opacity: 0.7,
+    size: "7px",
     top: "86%",
   },
   {
@@ -112,8 +112,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "8s",
     id: 4,
     left: "34%",
-    opacity: 0.4,
-    size: "3px",
+    opacity: 0.75,
+    size: "5px",
     top: "72%",
   },
   {
@@ -122,8 +122,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "10.4s",
     id: 5,
     left: "44%",
-    opacity: 0.35,
-    size: "4px",
+    opacity: 0.7,
+    size: "6px",
     top: "90%",
   },
   {
@@ -132,8 +132,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "9.2s",
     id: 6,
     left: "53%",
-    opacity: 0.4,
-    size: "3px",
+    opacity: 0.75,
+    size: "5px",
     top: "66%",
   },
   {
@@ -142,8 +142,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "11.5s",
     id: 7,
     left: "63%",
-    opacity: 0.45,
-    size: "4px",
+    opacity: 0.8,
+    size: "6px",
     top: "82%",
   },
   {
@@ -152,8 +152,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "8.8s",
     id: 8,
     left: "72%",
-    opacity: 0.35,
-    size: "5px",
+    opacity: 0.7,
+    size: "7px",
     top: "58%",
   },
   {
@@ -162,8 +162,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "10s",
     id: 9,
     left: "80%",
-    opacity: 0.4,
-    size: "3px",
+    opacity: 0.75,
+    size: "5px",
     top: "88%",
   },
   {
@@ -172,8 +172,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "9.5s",
     id: 10,
     left: "87%",
-    opacity: 0.45,
-    size: "4px",
+    opacity: 0.8,
+    size: "6px",
     top: "74%",
   },
   {
@@ -182,8 +182,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "10.8s",
     id: 11,
     left: "93%",
-    opacity: 0.35,
-    size: "3px",
+    opacity: 0.7,
+    size: "5px",
     top: "64%",
   },
   {
@@ -192,8 +192,8 @@ const EMBERS: readonly EmberConfig[] = [
     duration: "8.2s",
     id: 12,
     left: "12%",
-    opacity: 0.4,
-    size: "4px",
+    opacity: 0.75,
+    size: "6px",
     top: "48%",
   },
 ];
@@ -202,7 +202,7 @@ function CornerCobweb({ corner }: { corner: "left" | "right" }) {
   return (
     <svg
       aria-hidden="true"
-      className={`pointer-events-none absolute top-0 size-28 text-text-muted opacity-20 sm:size-36 lg:size-44 ${
+      className={`pointer-events-none absolute top-0 size-28 text-text-muted opacity-55 sm:size-36 lg:size-44 ${
         corner === "left" ? "left-0" : "right-0 -scale-x-100"
       }`}
       data-testid="halloween-cobweb"
