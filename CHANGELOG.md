@@ -6,13 +6,15 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ## [Unreleased]
 
-### Fixed
-
-- **ScoreDisplay** : corrige le crash React #130 avec Vite 8/Rolldown sur les écrans de sessions et de statistiques en déballant le composant `CountUp`.
-- **Rafraîchissement en direct** : corrige le rafraîchissement automatique de la session qui ne fonctionnait pas à cause d'un double préfixe `/api` dans l'URL de fraîcheur.
+## [1.9.0] - 2026-12-12
 
 ### Added
 
+- **Lecture audio des scores** : ajout de la lecture vocale des scores de la session.
+- **Thème saisonnier Noël** : ajout du thème Noël et de ses easter eggs audio.
+- **Walk of Fame** : ajout du classement par étoiles dans les statistiques.
+- **Ordre des joueurs** : tri des joueurs du sélecteur selon l'ordre de la session.
+- **Statistiques de contrats** : ajout des statistiques de contrats au résumé de session.
 - **Dependabot** : configuration de la mise à jour automatisée et du groupement des dépendances Composer, npm, GitHub Actions et Docker Compose.
 - **Mèmes DOOM** : trois mèmes thématiques DOOM (Doomguy ensanglanté, Rip and Tear, Cacodemon) apparaissent uniquement durant la semaine du 10 décembre.
 - **Semaine DOOM** : la probabilité d'apparition des indices du thème doom passe de 2 % à 10 % durant la semaine du 10 décembre (anniversaire de la sortie de DOOM).
@@ -22,6 +24,8 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ### Fixed
 
+- **ScoreDisplay** : corrige le crash React #130 avec Vite 8/Rolldown sur les écrans de sessions et de statistiques en déballant le composant `CountUp`.
+- **Rafraîchissement en direct** : corrige le rafraîchissement automatique de la session qui ne fonctionnait pas à cause d'un double préfixe `/api` dans l'URL de fraîcheur.
 - **Complétion de donne** : corrige le bandeau de donne en cours et l'historique des donnes qui n'étaient pas mis à jour après une saisie complète depuis la modal de création.
 - **Easter egg shake** : réduit la sensibilité du shake en exigeant plusieurs secousses consécutives au lieu d'un seul pic d'accélération.
 - **Navbar** : corrige le décalage de la barre de navigation au scroll vers le haut sur mobile (`min-h-dvh` remplace `min-h-screen`).
