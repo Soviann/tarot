@@ -1,7 +1,39 @@
-import { describe, expect, it } from "vitest";
-import { CUSTOM_THEME_NAMES, CUSTOM_THEMES, getThemeConfig } from "../../services/themeRegistry";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CUSTOM_THEME_NAMES,
+  CUSTOM_THEMES,
+  getThemeConfig,
+  HALLOWEEN_SOUNDS,
+  halloweenSelectSound,
+  WITCH_LAUGH_CHANCE,
+} from "../../services/themeRegistry";
+import type { GameCompletedEvent } from "../../services/gameEvents";
+import { Chelem, Contract, Side } from "../../types/enums";
+
+function makeCompletedEvent(attackWins: boolean): GameCompletedEvent {
+  return {
+    context: {
+      attackWins,
+      chelem: Chelem.None,
+      consecutiveLosses: 0,
+      contract: Contract.Garde,
+      isSelfCall: false,
+      oudlers: 2,
+      petitAuBout: Side.None,
+      points: attackWins ? 50 : 30,
+      previousScore: null,
+      takerScore: attackWins ? 40 : -40,
+    },
+    cumulativeScores: [],
+    previousCumulativeScores: [],
+  };
+}
 
 describe("themeRegistry", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("returns doom config for 'doom' theme", () => {
     const config = getThemeConfig("doom");
 
@@ -101,7 +133,7 @@ describe("themeRegistry", () => {
     expect(lossSound).toBeNull();
   });
 
-  it("returns halloween config for 'halloween' theme", () => {
+  it("returns halloween config for 'halloween' theme with witch-hat dealerIcon", () => {
     const config = getThemeConfig("halloween");
 
     expect(config).toBeDefined();
@@ -111,10 +143,11 @@ describe("themeRegistry", () => {
         icons: [],
         initialsPosition: "inside",
       },
-      dealerIcon: "",
+      dealerIcon: "/images/halloween/witch-hat.svg",
       logo: "",
       name: "halloween",
       normalizeText: false,
+      selectSound: halloweenSelectSound,
       sonnerTheme: "dark",
       splashImage: "",
       starIcons: [],
@@ -122,44 +155,41 @@ describe("themeRegistry", () => {
       toastStyle: {},
       triggerNames: [],
     });
+    expect(HALLOWEEN_SOUNDS.witchLaugh).toBe("/sounds/halloween/witch-laugh.wav");
+    expect(WITCH_LAUGH_CHANCE).toBe(0.5);
   });
 
-  it("halloween selectSound returns null for any game completion", () => {
+  it("halloween selectSound returns null without calling Math.random when attackWins is true", () => {
     const config = getThemeConfig("halloween");
-    const winSound = config?.selectSound({
-      context: {
-        attackWins: true,
-        chelem: "none",
-        consecutiveLosses: 0,
-        contract: "garde",
-        isSelfCall: false,
-        oudlers: 2,
-        petitAuBout: "none",
-        points: 50,
-        previousScore: null,
-        takerScore: 40,
-      },
-      cumulativeScores: [],
-      previousCumulativeScores: [],
-    });
-    expect(winSound).toBeNull();
+    const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
 
-    const lossSound = config?.selectSound({
-      context: {
-        attackWins: false,
-        chelem: "none",
-        consecutiveLosses: 0,
-        contract: "garde",
-        isSelfCall: false,
-        oudlers: 2,
-        petitAuBout: "none",
-        points: 30,
-        previousScore: null,
-        takerScore: -40,
-      },
-      cumulativeScores: [],
-      previousCumulativeScores: [],
-    });
-    expect(lossSound).toBeNull();
+    const sound = config?.selectSound(makeCompletedEvent(true));
+
+    expect(sound).toBeNull();
+    expect(randomSpy).not.toHaveBeenCalled();
   });
+
+  it.each([0, 0.499])(
+    "halloween selectSound returns witch-laugh when attackWins is false and Math.random() is %s",
+    (randomValue) => {
+      const config = getThemeConfig("halloween");
+      vi.spyOn(Math, "random").mockReturnValue(randomValue);
+
+      const sound = config?.selectSound(makeCompletedEvent(false));
+
+      expect(sound).toEqual({ src: "/sounds/halloween/witch-laugh.wav" });
+    },
+  );
+
+  it.each([0.5, 0.999])(
+    "halloween selectSound returns null when attackWins is false and Math.random() is %s",
+    (randomValue) => {
+      const config = getThemeConfig("halloween");
+      vi.spyOn(Math, "random").mockReturnValue(randomValue);
+
+      const sound = config?.selectSound(makeCompletedEvent(false));
+
+      expect(sound).toBeNull();
+    },
+  );
 });

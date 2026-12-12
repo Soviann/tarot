@@ -84,6 +84,21 @@ function noelSelectSound(event: GameCompletedEvent): SoundEffect | null {
   return null;
 }
 
+// --- Halloween theme sounds ---
+
+export const HALLOWEEN_SOUNDS = {
+  witchLaugh: "/sounds/halloween/witch-laugh.wav",
+} as const;
+
+export const WITCH_LAUGH_CHANCE = 0.5;
+
+export function halloweenSelectSound(event: GameCompletedEvent): SoundEffect | null {
+  if (event.context.attackWins) {
+    return null;
+  }
+  return Math.random() < WITCH_LAUGH_CHANCE ? { src: HALLOWEEN_SOUNDS.witchLaugh } : null;
+}
+
 // --- Registry ---
 
 export const CUSTOM_THEMES: Record<string, ThemeConfig> = {
@@ -133,11 +148,11 @@ export const CUSTOM_THEMES: Record<string, ThemeConfig> = {
       icons: [],
       initialsPosition: "inside",
     },
-    dealerIcon: "",
+    dealerIcon: "/images/halloween/witch-hat.svg",
     logo: "",
     name: "halloween",
     normalizeText: false,
-    selectSound: () => null,
+    selectSound: halloweenSelectSound,
     sonnerTheme: "dark",
     splashImage: "",
     starIcons: [],

@@ -151,7 +151,7 @@ describe("Scoreboard", () => {
       },
     ];
 
-    it("renders initials avatars and SVG dealer/star icons without broken img tags in halloween theme", () => {
+    it("renders witch-hat dealer img while keeping initials avatars and SVG star icons in halloween theme", () => {
       localStorage.setItem("theme", "halloween");
       const { container } = renderWithProviders(
         <Scoreboard
@@ -164,19 +164,23 @@ describe("Scoreboard", () => {
         />,
       );
 
-      expect(container.querySelectorAll("img")).toHaveLength(0);
+      const imgs = container.querySelectorAll("img");
+      expect(imgs).toHaveLength(1);
       expect(screen.getAllByRole("img")).toHaveLength(5);
 
       const dealerButton = screen.getByRole("button", { name: "Changer le donneur" });
-      expect(dealerButton.querySelector("svg")).toBeInTheDocument();
-      expect(dealerButton.querySelector("img")).toBeNull();
+      const dealerImg = dealerButton.querySelector("img");
+      expect(dealerImg).toHaveAttribute("src", "/images/halloween/witch-hat.svg");
+      expect(dealerImg).toHaveAttribute("alt", "");
+      expect(dealerImg).toHaveClass("size-5", "rounded-full");
+      expect(dealerButton.querySelector("svg")).toBeNull();
 
       const starButton = screen.getByRole("button", { name: "Ajouter une étoile à Alice" });
       expect(starButton.querySelectorAll("svg")).toHaveLength(3);
       expect(starButton.querySelector("img")).toBeNull();
     });
 
-    it("renders SVG non-interactive dealer icon without img tag in halloween theme when onDealerChange is omitted", () => {
+    it("renders witch-hat dealer img on non-interactive dealer badge in halloween theme when onDealerChange is omitted", () => {
       localStorage.setItem("theme", "halloween");
       renderWithProviders(
         <Scoreboard
@@ -187,8 +191,26 @@ describe("Scoreboard", () => {
       );
 
       const dealerBadge = screen.getByTitle("Donneur");
-      expect(dealerBadge.querySelector("svg")).toBeInTheDocument();
-      expect(dealerBadge.querySelector("img")).toBeNull();
+      const dealerImg = dealerBadge.querySelector("img");
+      expect(dealerImg).toHaveAttribute("src", "/images/halloween/witch-hat.svg");
+      expect(dealerImg).toHaveAttribute("alt", "");
+      expect(dealerImg).toHaveClass("size-5", "rounded-full");
+      expect(dealerBadge.querySelector("svg")).toBeNull();
+    });
+
+    it("renders no img tags when currentDealerId is omitted in halloween theme", () => {
+      localStorage.setItem("theme", "halloween");
+      const { container } = renderWithProviders(
+        <Scoreboard
+          cumulativeScores={[]}
+          onAddStar={vi.fn()}
+          players={players}
+          starEvents={starEvents}
+        />,
+      );
+
+      expect(container.querySelectorAll("img")).toHaveLength(0);
+      expect(screen.getAllByRole("img")).toHaveLength(5);
     });
 
     it("renders santa-hat dealer img without broken avatar or star img tags in noel theme", () => {
