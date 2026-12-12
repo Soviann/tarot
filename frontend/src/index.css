@@ -14,6 +14,8 @@
   --animate-doom-traverse: doom-traverse 2s linear forwards;
   --animate-santa-sleigh-traverse: santa-sleigh-traverse 4.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
   --animate-witch-traverse: witch-traverse 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  --animate-halloween-bat-float: halloween-bat-float 9s ease-in-out infinite;
+  --animate-halloween-ember-rise: halloween-ember-rise 8s linear infinite;
 
 
   --color-accent-50: #eef3f9;
@@ -165,6 +167,42 @@
   }
   50% {
     margin-left: 30px;
+  }
+}
+
+@keyframes halloween-bat-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  25% {
+    transform: translate3d(12px, -14px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(4px, -24px, 0) rotate(4deg);
+  }
+  75% {
+    transform: translate3d(-10px, -10px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes halloween-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.75);
+  }
+  15% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 0.55;
+    transform: translate3d(8px, -14vh, 0) scale(1);
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -28vh, 0) scale(0.5);
   }
 }
 
@@ -359,5 +397,12 @@
   .halloween h1,
   .halloween h2 {
     text-shadow: 0 0 12px rgba(249, 115, 22, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-halloween-bat-float,
+  .animate-halloween-ember-rise {
+    animation: none !important;
   }
 }
