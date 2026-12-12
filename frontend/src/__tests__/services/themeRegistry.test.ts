@@ -12,10 +12,12 @@ describe("themeRegistry", () => {
     expect(config?.avatars.icons.length).toBeGreaterThan(0);
   });
 
-  it("returns undefined for standard themes", () => {
+  it("returns undefined for standard or unknown themes", () => {
     expect(getThemeConfig("light")).toBeUndefined();
     expect(getThemeConfig("dark")).toBeUndefined();
     expect(getThemeConfig("system")).toBeUndefined();
+    expect(getThemeConfig("unknown")).toBeUndefined();
+    expect(getThemeConfig("")).toBeUndefined();
   });
 
   it("returns undefined when called with no argument", () => {
@@ -23,8 +25,9 @@ describe("themeRegistry", () => {
     expect(getThemeConfig(undefined)).toBeUndefined();
   });
 
-  it("CUSTOM_THEME_NAMES matches CUSTOM_THEMES keys", () => {
+  it("CUSTOM_THEME_NAMES matches CUSTOM_THEMES keys and includes halloween", () => {
     expect(CUSTOM_THEME_NAMES).toEqual(Object.keys(CUSTOM_THEMES));
+    expect(CUSTOM_THEME_NAMES).toContain("halloween");
   });
 
   it("doom selectSound returns a sound for a basic victory", () => {
@@ -78,6 +81,68 @@ describe("themeRegistry", () => {
       previousCumulativeScores: [],
     });
     expect(winSound).toEqual({ src: "/sounds/noel/christmas-victory.mp3" });
+
+    const lossSound = config?.selectSound({
+      context: {
+        attackWins: false,
+        chelem: "none",
+        consecutiveLosses: 0,
+        contract: "garde",
+        isSelfCall: false,
+        oudlers: 2,
+        petitAuBout: "none",
+        points: 30,
+        previousScore: null,
+        takerScore: -40,
+      },
+      cumulativeScores: [],
+      previousCumulativeScores: [],
+    });
+    expect(lossSound).toBeNull();
+  });
+
+  it("returns halloween config for 'halloween' theme", () => {
+    const config = getThemeConfig("halloween");
+
+    expect(config).toBeDefined();
+    expect(config).toMatchObject({
+      activationSound: "",
+      avatars: {
+        icons: [],
+        initialsPosition: "inside",
+      },
+      dealerIcon: "",
+      logo: "",
+      name: "halloween",
+      normalizeText: false,
+      sonnerTheme: "dark",
+      splashImage: "",
+      starIcons: [],
+      toastMessage: "",
+      toastStyle: {},
+      triggerNames: [],
+    });
+  });
+
+  it("halloween selectSound returns null for any game completion", () => {
+    const config = getThemeConfig("halloween");
+    const winSound = config?.selectSound({
+      context: {
+        attackWins: true,
+        chelem: "none",
+        consecutiveLosses: 0,
+        contract: "garde",
+        isSelfCall: false,
+        oudlers: 2,
+        petitAuBout: "none",
+        points: 50,
+        previousScore: null,
+        takerScore: 40,
+      },
+      cumulativeScores: [],
+      previousCumulativeScores: [],
+    });
+    expect(winSound).toBeNull();
 
     const lossSound = config?.selectSound({
       context: {
