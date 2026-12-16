@@ -6,6 +6,17 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-16
+
+### Fixed
+
+- **Bonnet de Noël** : remplit de blanc la fourrure et le pompon de `santa-hat.png`, dont l'intérieur transparent laissait apparaître le fond vert du thème.
+- **Tests d'intégration frontend** : fige la date dans `App.test.tsx` pour éviter que l'activation automatique du thème de Noël en décembre ne fasse échouer les tests des thèmes Halloween et DOOM.
+
+### Changed
+
+- **Ressources audio de Noël** : supprime deux fichiers en double inutilisés (`ho-ho-ho.mp3` et `hohoho1.wav`).
+
 ## [1.10.0] - 2026-12-12
 
 ### Added
