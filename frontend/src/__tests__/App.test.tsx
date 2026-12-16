@@ -50,6 +50,8 @@ describe("QueryClient", () => {
 
 describe("App theme & overlay integration", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 5, 15));
     localStorage.clear();
     document.documentElement.className = "";
     mockPlay.mockClear();
@@ -68,6 +70,7 @@ describe("App theme & overlay integration", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     cleanup();
     gameEvents.all.clear();
     vi.clearAllMocks();
